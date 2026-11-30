@@ -23,7 +23,7 @@ export const EMPTY_FILTER: FilterState = {
 
 const hasItem = (r: RecipeSummary, term: string) => {
   const t = fold(term.trim());
-  return t !== '' && r.items.some((i) => fold(i).includes(t));
+  return t !== '' && r.items.some((i) => fold(i) === t);
 };
 
 export function filterRecipes(list: RecipeSummary[], f: FilterState): RecipeSummary[] {

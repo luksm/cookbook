@@ -12,7 +12,7 @@ const chicken: RecipeSummary = {
 const potatoes: RecipeSummary = {
   slug: 'crispy-smashed-potatoes', title: 'Crispy Smashed Potatoes',
   description: 'Boiled then smashed and roasted.', lang: 'en', course: 'side',
-  categories: ['dinner'], tags: [], totalMinutes: 40, items: ['potato', 'olive oil', 'salt'],
+  categories: ['dinner'], tags: [], totalMinutes: 40, items: ['potato', 'olive oil', 'garlic', 'salt'],
 };
 const pao: RecipeSummary = {
   slug: 'pao-de-queijo', title: 'Pão de Queijo',
@@ -32,9 +32,22 @@ describe('filterRecipes', () => {
   });
   it('include requires all', () => {
     expect(slugs(filterRecipes(all, f({ include: ['garlic', 'lemon'] })))).toEqual([chicken.slug]);
+    // potatoes has garlic but not lemon, so a single include keeps both, two drops potatoes
+    expect(slugs(filterRecipes(all, f({ include: ['garlic'] })))).toEqual([potatoes.slug, chicken.slug]);
   });
   it('exclude drops matches', () => {
-    expect(slugs(filterRecipes(all, f({ exclude: ['chicken'] })))).not.toContain(chicken.slug);
+    expect(slugs(filterRecipes(all, f({ exclude: ['chicken'] })))).toEqual([potatoes.slug, pao.slug]);
+  });
+  it('matches whole ingredient names, not substrings', () => {
+    expect(slugs(filterRecipes(all, f({ exclude: ['oil'] })))).toEqual(slugs(filterRecipes(all, EMPTY_FILTER)));
+    expect(filterRecipes(all, f({ include: ['egg'] }))).toEqual([pao]);
+    const eggplant = { ...potatoes, slug: 'eggplant-dish', items: ['eggplant'] };
+    expect(filterRecipes([eggplant], f({ include: ['egg'] }))).toEqual([]);
+  });
+  it('includes recipes exactly at the time limit', () => {
+    const at45 = { ...potatoes, totalMinutes: 45 };
+    expect(filterRecipes([at45], f({ maxMinutes: 45 }))).toEqual([at45]);
+    expect(filterRecipes([{ ...at45, totalMinutes: 46 }], f({ maxMinutes: 45 }))).toEqual([]);
   });
   it('maxMinutes excludes longer recipes', () => {
     const r = filterRecipes(all, f({ maxMinutes: 20 }));
