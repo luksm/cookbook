@@ -1,0 +1,22 @@
+{
+  "garlic": "produce", "lemon": "produce", "lime": "produce", "potato": "produce",
+  "sweet potato": "produce", "onion": "produce", "shallot": "produce", "tomato": "produce",
+  "carrot": "produce", "celery": "produce", "cucumber": "produce", "lettuce": "produce",
+  "spinach": "produce", "kale": "produce", "broccoli": "produce", "cauliflower": "produce",
+  "zucchini": "produce", "bell pepper": "produce", "mushroom": "produce", "ginger": "produce",
+  "parsley": "produce", "cilantro": "produce", "basil": "produce", "thyme": "produce",
+  "rosemary": "produce", "apple": "produce", "banana": "produce", "avocado": "produce",
+  "milk": "dairy", "butter": "dairy", "egg": "dairy", "cream": "dairy", "yogurt": "dairy",
+  "grated cheese": "dairy", "cheese": "dairy", "parmesan": "dairy", "mozzarella": "dairy",
+  "sour cream": "dairy",
+  "chicken": "meat-fish", "beef": "meat-fish", "pork": "meat-fish", "bacon": "meat-fish",
+  "sausage": "meat-fish", "ground beef": "meat-fish", "lamb": "meat-fish", "salmon": "meat-fish",
+  "shrimp": "meat-fish", "cod": "meat-fish", "tuna": "meat-fish",
+  "flour": "pantry", "tapioca flour": "pantry", "sugar": "pantry", "brown sugar": "pantry",
+  "powdered sugar": "pantry", "salt": "pantry", "pepper": "pantry", "olive oil": "pantry",
+  "oil": "pantry", "vinegar": "pantry", "rice": "pantry", "pasta": "pantry", "oats": "pantry",
+  "honey": "pantry", "cocoa": "pantry", "baking powder": "pantry", "baking soda": "pantry",
+  "stock": "pantry", "wine": "pantry", "soy sauce": "pantry", "mustard": "pantry",
+  "canned tomatoes": "pantry", "beans": "pantry", "lentils": "pantry", "bread crumbs": "pantry",
+  "cumin": "pantry", "paprika": "pantry", "cinnamon": "pantry", "vanilla": "pantry"
+}
