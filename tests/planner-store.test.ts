@@ -61,6 +61,34 @@ describe('planner-store', () => {
     expect(removed.days.tue.dinner).toEqual([{ kind: 'text', text: 'leftovers' }]);
   });
 
+  it('removeItem with expected removes the intended item after a concurrent shift', async () => {
+    const a = { kind: 'text', text: 'a' } as const;
+    const b = { kind: 'text', text: 'b' } as const;
+    await addItem(WEEK, 'wed', 'lunch', a);
+    await addItem(WEEK, 'wed', 'lunch', b);
+    // Caller's stale view: b at index 1. Meanwhile someone removes a, so b is at 0.
+    await removeItem(WEEK, 'wed', 'lunch', 0);
+    await removeItem(WEEK, 'wed', 'lunch', 1, b);
+    expect((await until((w) => w.days.wed.lunch.length === 0)).days.wed.lunch).toEqual([]);
+    // Bad indexes are no-ops.
+    await addItem(WEEK, 'wed', 'lunch', a);
+    await removeItem(WEEK, 'wed', 'lunch', -1);
+    await removeItem(WEEK, 'wed', 'lunch', 1.5);
+    await removeItem(WEEK, 'wed', 'lunch', 0, b); // not present: nothing removed
+    expect((await until((w) => w.days.wed.lunch.length > 0)).days.wed.lunch).toEqual([a]);
+  });
+
+  it('watchWeek reports permission errors via onError', async () => {
+    setDb(asUser('stranger@example.com'));
+    const err = await new Promise<{ code: string }>((resolve) => {
+      const off = watchWeek(WEEK, () => {}, (e) => {
+        off();
+        resolve(e);
+      });
+    });
+    expect(err.code).toBe('permission-denied');
+  });
+
   it('toggles checked keys and manages extras', async () => {
     await toggleChecked(WEEK, 'rice');
     await until((w) => w.shopping.checked.includes('rice'));

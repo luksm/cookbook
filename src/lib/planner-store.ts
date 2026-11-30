@@ -1,4 +1,4 @@
-import { doc, onSnapshot, runTransaction, type Firestore, type Unsubscribe } from 'firebase/firestore';
+import { doc, onSnapshot, runTransaction, type Firestore, type FirestoreError, type Unsubscribe } from 'firebase/firestore';
 import { db as defaultDb } from './firebase';
 import { emptyWeek, type Meal, type PlanItem, type WeekDoc } from './plan-types';
 import { DAYS, type Day } from './week';
@@ -27,8 +27,12 @@ export function normalizeWeek(raw: Partial<WeekDoc> | undefined): WeekDoc {
   return w;
 }
 
-export function watchWeek(id: string, cb: (w: WeekDoc) => void): Unsubscribe {
-  return onSnapshot(weekRef(id), (snap) => cb(normalizeWeek(snap.data() as Partial<WeekDoc> | undefined)));
+export function watchWeek(id: string, cb: (w: WeekDoc) => void, onError?: (e: FirestoreError) => void): Unsubscribe {
+  return onSnapshot(
+    weekRef(id),
+    (snap) => cb(normalizeWeek(snap.data() as Partial<WeekDoc> | undefined)),
+    (e) => onError?.(e),
+  );
 }
 
 async function mutate(id: string, fn: (w: WeekDoc) => void): Promise<void> {
@@ -46,9 +50,22 @@ export const addItem = (id: string, day: Day, meal: Meal, item: PlanItem) =>
     w.days[day][meal].push(item);
   });
 
-export const removeItem = (id: string, day: Day, meal: Meal, index: number) =>
+const sameItem = (a: PlanItem, b: PlanItem): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Remove the item at `index`. With `expected`, guards against stale indexes:
+ * removes at `index` only if it still matches, else the first matching item, else nothing.
+ */
+export const removeItem = (id: string, day: Day, meal: Meal, index: number, expected?: PlanItem) =>
   mutate(id, (w) => {
-    w.days[day][meal].splice(index, 1);
+    if (!Number.isInteger(index) || index < 0) return;
+    const items = w.days[day][meal];
+    if (!expected) {
+      if (index < items.length) items.splice(index, 1);
+      return;
+    }
+    const at = items[index] && sameItem(items[index], expected) ? index : items.findIndex((i) => sameItem(i, expected));
+    if (at >= 0) items.splice(at, 1);
   });
 
 export const toggleChecked = (id: string, itemKey: string) =>

@@ -81,8 +81,10 @@ export function signOut(): Promise<void> {
  * a denied or missing `allowlist/{email}` read yields `allowed: false`.
  */
 export function onUser(cb: (u: User | null, allowed: boolean) => void): () => void {
+  let gen = 0;
   return onAuthStateChanged(auth(), async (user) => {
-    if (!user || !user.email) {
+    const mine = ++gen;
+    if (!user || !user.email || !user.emailVerified) {
       cb(user, false);
       return;
     }
@@ -93,6 +95,6 @@ export function onUser(cb: (u: User | null, allowed: boolean) => void): () => vo
     } catch {
       allowed = false;
     }
-    cb(user, allowed);
+    if (mine === gen) cb(user, allowed); // drop results superseded by a later auth state
   });
 }
