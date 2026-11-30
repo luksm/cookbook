@@ -10,17 +10,21 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run",
+    "test:rules": "PATH=\"/opt/homebrew/opt/openjdk@21/bin:$PATH\" firebase emulators:exec --project demo-cookbook --only auth,firestore \"vitest run -c vitest.rules.config.ts\"",
     "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.0",
     "@fontsource/lora": "^5.3.0",
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "firebase": "^12.19.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
+    "firebase-tools": "^15.37.0",
     "gray-matter": "^4.0.3",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
