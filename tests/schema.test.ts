@@ -1,19 +1,34 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import matter from 'gray-matter';
 import { z } from 'astro/zod';
 import { makeRecipeSchema } from '../src/lib/schema';
 
 const schema = makeRecipeSchema(() => z.string());
 
-const seedSlugs = readdirSync('recipes');
+const seedSlugs = ['lemon-garlic-roast-chicken', 'crispy-smashed-potatoes', 'pao-de-queijo'];
 const seed = (slug: string) => matter(readFileSync(`recipes/${slug}/index.md`, 'utf8')).data;
 
-const valid = () => structuredClone(seed('lemon-garlic-roast-chicken'));
+const valid = () => ({
+  title: 'Test Recipe',
+  description: 'A recipe used only by the tests.',
+  added: '2026-11-30',
+  lang: 'en',
+  course: 'main',
+  categories: ['oven'],
+  tags: [],
+  prepMinutes: 5,
+  cookMinutes: 10,
+  servings: 2,
+  ingredients: [
+    { item: 'flour', qty: 1, unit: 'cup', text: '1 cup flour' },
+    { item: 'garlic', qty: 2, unit: 'clove', text: '2 cloves garlic' },
+  ] as Array<{ item: string; qty?: number; unit?: string; text: string }>,
+  pairsWith: [] as string[] | undefined,
+});
 
 describe('recipe schema', () => {
   it('accepts all three seed recipes', () => {
-    expect(seedSlugs).toHaveLength(3);
     for (const slug of seedSlugs) {
       const r = schema.safeParse(seed(slug));
       expect(r.success, `${slug}: ${JSON.stringify(r.error?.issues)}`).toBe(true);

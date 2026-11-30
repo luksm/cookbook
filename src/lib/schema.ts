@@ -1,3 +1,4 @@
+import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import { COURSES, LANGS, UNITS } from './units';
 
@@ -38,4 +39,8 @@ export function makeRecipeSchema<I extends z.ZodType>(image: () => I) {
 }
 
 export type Ingredient = z.infer<typeof ingredientSchema>;
-export type RecipeData = z.infer<ReturnType<typeof makeRecipeSchema<z.ZodString>>>;
+/** Parsed recipe front-matter. `image` is ImageMetadata in the collection, a string in unit tests. */
+export type RecipeData<Img = ImageMetadata> = Omit<
+  z.infer<ReturnType<typeof makeRecipeSchema<z.ZodString>>>,
+  'image'
+> & { image?: Img };
