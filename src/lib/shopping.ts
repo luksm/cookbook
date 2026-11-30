@@ -27,8 +27,8 @@ export function buildShoppingList(
 
   for (const day of DAYS) {
     for (const meal of MEALS) {
-      for (const entry of week.days[day][meal]) {
-        if (entry.kind !== 'recipe') continue;
+      for (const entry of week.days?.[day]?.[meal] ?? []) {
+        if (!entry || entry.kind !== 'recipe') continue;
         const recipe = recipes.get(entry.slug);
         if (!recipe) {
           if (!missing.includes(entry.slug)) missing.push(entry.slug);

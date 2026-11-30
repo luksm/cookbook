@@ -70,4 +70,24 @@ describe('buildShoppingList', () => {
     expect(r.lines.map((l) => l.item)).toEqual(['garlic', 'lemon', 'flour', 'salt', 'zucchini']);
     expect(line(r, 'zucchini').aisle).toBe('other');
   });
+
+  it('tolerates partial or malformed week docs', () => {
+    const partial = { days: { mon: { dinner: [null, { kind: 'recipe', slug: 'chicken' }] } }, shopping: { checked: [], extras: [] } };
+    const r = buildShoppingList(partial as never, recipes, aisles);
+    expect(line(r, 'garlic').amounts).toEqual([{ qty: 6, unit: 'clove', approx: false }]);
+    expect(() => buildShoppingList({} as never, recipes, aisles)).not.toThrow();
+    expect(buildShoppingList({ days: { mon: {} } } as never, recipes, aisles).lines).toEqual([]);
+  });
+
+  it('keeps g and cup side by side when no density exists', () => {
+    const m = new Map<string, R>([['a', { title: 'A', ingredients: [ing('mystery', 250, 'g'), ing('mystery', 1, 'cup')] }]]);
+    expect(line(buildShoppingList(week('a'), m, aisles), 'mystery').amounts).toEqual([
+      { qty: 250, unit: 'g', approx: false },
+      { qty: 1, unit: 'cup', approx: false },
+    ]);
+  });
+
+  it('lists a repeated missing slug once', () => {
+    expect(buildShoppingList(week('nope', 'nope'), recipes, aisles).missing).toEqual(['nope']);
+  });
 });
