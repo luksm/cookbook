@@ -1,5 +1,9 @@
-// Usage: node scripts/find-by-source.mjs <url> [recipesDir]
-// Prints the slug of an existing recipe with the same source and exits 1; exits 0 if none.
+// Usage: node scripts/find-by-source.mjs '<url>' [recipesDir]
+// Exit codes (anything else means the check FAILED, treat as "stop"):
+//   0  no existing recipe has this source (no output)
+//   1  duplicate: prints the existing slug
+//   3  the check itself failed (e.g. a malformed recipe); message on stderr
+//  64  bad usage
 // URLs compare ignoring www., utm_* params, a trailing slash, the fragment and the scheme.
 import { readRecipes, defaultRecipesDir } from './lib.mjs';
 
@@ -20,12 +24,19 @@ export function normalize(raw) {
 
 const url = process.argv[2];
 if (!url) {
-  console.error('usage: find-by-source.mjs <url> [recipesDir]');
+  console.error("usage: find-by-source.mjs '<url>' [recipesDir]");
   process.exit(64);
 }
-const target = normalize(url);
-const dir = process.argv[3] ?? process.env.RECIPES_DIR ?? defaultRecipesDir;
-const hit = readRecipes(dir).find((r) => r.data.source && normalize(r.data.source) === target);
+
+let hit;
+try {
+  const target = normalize(url);
+  const dir = process.argv[3] ?? process.env.RECIPES_DIR ?? defaultRecipesDir;
+  hit = readRecipes(dir).find((r) => r.data.source && normalize(r.data.source) === target);
+} catch (e) {
+  console.error(`find-by-source check failed: ${e.message}`);
+  process.exit(3);
+}
 if (hit) {
   console.log(hit.slug);
   process.exit(1);

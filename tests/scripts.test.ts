@@ -12,9 +12,10 @@ const fixtures = resolve(__dirname, 'fixtures');
 const fixtureRecipes = join(fixtures, 'recipes');
 
 // Async (not spawnSync): the fetch-image tests need this process's event loop to serve HTTP.
-function run(script: string, args: string[]) {
+function run(script: string, args: string[], stdin?: string) {
   return new Promise<{ code: number | null; out: string; err: string }>((done) => {
     const p = spawn(process.execPath, [join(root, 'scripts', script), ...args], { cwd: root });
+    p.stdin.end(stdin ?? '');
     let out = '';
     let err = '';
     p.stdout.on('data', (d) => (out += d));
@@ -51,6 +52,13 @@ describe('find-by-source', () => {
     const r = await run('find-by-source.mjs', ['https://example.com/other', fixtureRecipes]);
     expect(r.code).toBe(0);
     expect(r.out).toBe('');
+  });
+
+  it('exits 3 (not 1) with a stderr message when a recipe is malformed', async () => {
+    const r = await run('find-by-source.mjs', ['https://example.com/x', join(fixtures, 'bad-recipes')]);
+    expect(r.code).toBe(3);
+    expect(r.out).toBe('');
+    expect(r.err).toMatch(/failed/);
   });
 
   it('matches a real seed source with variants (default recipes dir)', async () => {
@@ -131,6 +139,19 @@ describe('list-taxonomy', () => {
 });
 
 describe('slugify.mjs', () => {
+  it('slugifies Bacalhau à Brás to bacalhau-a-bras', async () => {
+    expect((await run('slugify.mjs', [], 'Bacalhau à Brás\n')).out).toBe('bacalhau-a-bras');
+    expect((await run('slugify.mjs', ['Bacalhau à Brás'])).out).toBe('bacalhau-a-bras');
+  });
+
+  it('reads the title from stdin and treats $(...) and backticks literally', async () => {
+    const title = 'Soup $(echo x) `echo y` "q" \'s\'';
+    const r = await run('slugify.mjs', [], title);
+    expect(r.code).toBe(0);
+    expect(r.out).toBe(slugify(title));
+    expect(r.out).toBe('soup-echo-x-echo-y-q-s');
+  });
+
   it('agrees with src/lib/slug.ts on accented input', async () => {
     for (const title of ['Pão de Queijo', 'Frango à Brasileira!', '  Crème brûlée -- ÇÃO  ', 'a'.repeat(100)]) {
       expect((await run('slugify.mjs', [title])).out).toBe(slugify(title));
