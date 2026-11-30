@@ -1,4 +1,7 @@
 ---
+# Sample recipe for development: unit tests and the deploy don't need it (they use copies in
+# tests/fixtures/sample-recipes/), but `npm run e2e` does. If you delete the sample recipes,
+# update or drop e2e/browse.spec.ts and e2e/planner.spec.ts.
 title: Lemon Garlic Roast Chicken
 description: A whole chicken roasted over lemon and garlic until the skin crackles.
 image: hero.webp
@@ -29,7 +32,3 @@ ingredients:
 3. Halve the lemon and tuck it into the cavity. Season well.
 4. Dust the skin lightly with flour and roast for about an hour, until the juices run clear.
 5. Rest for 10 minutes before carving.
-
-## Notes
-
-Sample recipe for development. The unit tests and the deploy don't need it (they use copies in `tests/fixtures/sample-recipes/`), but the end-to-end tests (`npm run e2e`) do: if you delete the sample recipes, update or drop `e2e/browse.spec.ts` and `e2e/planner.spec.ts`.

@@ -1,4 +1,7 @@
 ---
+# Sample recipe for development: unit tests and the deploy don't need it (they use copies in
+# tests/fixtures/sample-recipes/), but `npm run e2e` does. If you delete the sample recipes,
+# update or drop e2e/browse.spec.ts and e2e/planner.spec.ts.
 title: Crispy Smashed Potatoes
 description: Boiled baby potatoes, smashed flat and roasted until golden.
 image: hero.webp
@@ -25,7 +28,3 @@ pairsWith: [lemon-garlic-roast-chicken]
 1. Boil the potatoes in salted water until tender, about 20 minutes. Drain and let them steam dry.
 2. Smash each one flat on an oiled tray.
 3. Drizzle with oil, add the garlic and salt, and roast at 220 °C for 25 minutes.
-
-## Notes
-
-Sample recipe for development. The unit tests and the deploy don't need it (they use copies in `tests/fixtures/sample-recipes/`), but the end-to-end tests (`npm run e2e`) do: if you delete the sample recipes, update or drop `e2e/browse.spec.ts` and `e2e/planner.spec.ts`.

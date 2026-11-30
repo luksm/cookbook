@@ -1,4 +1,7 @@
 ---
+# Sample recipe for development: unit tests and the deploy don't need it (they use copies in
+# tests/fixtures/sample-recipes/), but `npm run e2e` does. If you delete the sample recipes,
+# update or drop e2e/browse.spec.ts and e2e/planner.spec.ts.
 title: Pão de Queijo
 description: Pãezinhos de queijo mineiros, crocantes por fora e macios por dentro.
 added: 2026-11-30
@@ -25,7 +28,3 @@ ingredients:
 1. Ferva o leite com o óleo e o sal e escalde o polvilho.
 2. Deixe amornar, junte os ovos um a um e depois o queijo.
 3. Faça bolinhas e asse a 180 °C por 25 minutos.
-
-## Notas
-
-Receita de exemplo para desenvolvimento. Os testes unitários e o deploy não precisam dela (usam cópias em `tests/fixtures/sample-recipes/`), mas os testes end-to-end (`npm run e2e`) sim: se apagar as receitas de exemplo, atualize ou remova `e2e/browse.spec.ts` e `e2e/planner.spec.ts`.

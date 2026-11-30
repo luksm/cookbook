@@ -2,9 +2,10 @@
   "hosting": {
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "trailingSlash": true,
     "headers": [
       {
-        "regex": "^(?:[^.]*|.*\\.(?:html|json))$",
+        "regex": "^(?:.*/|.*\\.(?:html|json))$",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
