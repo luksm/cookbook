@@ -1,0 +1,82 @@
+---
+import { MAX_MINUTES } from '../lib/filter';
+
+type Props = {
+  courses: string[];
+  categories: string[];
+  cuisines: string[];
+  items: string[];
+  langs: string[];
+};
+const { courses, categories, cuisines, items, langs } = Astro.props;
+const LANG_NAMES: Record<string, string> = { en: 'English', pt: 'Portuguese' };
+const groups = [
+  { key: 'course', legend: 'Course', values: courses },
+  { key: 'cat', legend: 'Category', values: categories },
+  { key: 'cuisine', legend: 'Cuisine', values: cuisines },
+].filter((g) => g.values.length > 0);
+---
+<form class="filters" data-filters role="search" onsubmit="return false">
+  <div class="search-row">
+    <label class="visually-hidden" for="f-q">Search recipes</label>
+    <input class="field" id="f-q" name="q" type="search" placeholder="Search recipes…" autocomplete="off" />
+    <button class="btn filters-toggle" type="button" aria-expanded="false" aria-controls="filter-panel" data-filters-toggle>
+      Filters<span data-filter-count></span>
+    </button>
+  </div>
+
+  <div class="filter-panel" id="filter-panel" hidden>
+    <datalist id="ingredient-names">
+      {items.map((i) => <option value={i} />)}
+    </datalist>
+
+    {[
+      { key: 'in', label: 'Must include', placeholder: 'e.g. garlic' },
+      { key: 'out', label: 'Leave out', placeholder: 'e.g. cheese' },
+    ].map((g) => (
+      <div class="filter-group" data-ingredient-group={g.key}>
+        <label class="filter-label" for={`f-${g.key}`}>{g.label}</label>
+        <div class="add-row">
+          <input class="field" id={`f-${g.key}`} type="text" list="ingredient-names" placeholder={g.placeholder} autocomplete="off" enterkeyhint="done" />
+          <button class="btn" type="button" data-add>Add</button>
+        </div>
+        <p class="hint" aria-live="polite" data-hint></p>
+        <ul class="chips picked" data-picked></ul>
+      </div>
+    ))}
+
+    <fieldset class="filter-group">
+      <legend>Time</legend>
+      <div class="option-list">
+        <label class="option"><input type="radio" name="max" value="" checked /> any</label>
+        {MAX_MINUTES.map((m) => (
+          <label class="option"><input type="radio" name="max" value={m} /> ≤ {m} min</label>
+        ))}
+      </div>
+    </fieldset>
+
+    {groups.map((g) => (
+      <fieldset class="filter-group">
+        <legend>{g.legend}</legend>
+        <div class="option-list">
+          {g.values.map((v) => (
+            <label class="option"><input type="checkbox" name={g.key} value={v} /> {v}</label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+
+    {langs.length > 1 && (
+      <fieldset class="filter-group">
+        <legend>Language</legend>
+        <div class="option-list">
+          {langs.map((l) => (
+            <label class="option"><input type="checkbox" name="lang" value={l} /> {LANG_NAMES[l] ?? l}</label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+
+    <div><button class="btn" type="button" data-clear>Clear filters</button></div>
+  </div>
+</form>

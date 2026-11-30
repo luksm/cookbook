@@ -1,0 +1,32 @@
+---
+import '@fontsource/caveat/700.css';
+import '@fontsource/lora/400.css';
+import '@fontsource/lora/400-italic.css';
+import '@fontsource/lora/600.css';
+import '../styles/notebook.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { themeBootScript } from '../lib/theme';
+
+type Props = { title: string; description?: string };
+const { title, description } = Astro.props;
+const full = title === 'Cookbook' ? title : `${title} · Cookbook`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    {description && <meta name="description" content={description} />}
+    <script is:inline set:html={themeBootScript} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-title" href="/">Cookbook</a>
+      <ThemeToggle />
+    </header>
+    <main class="page">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { toMetric, formatMetric } from '../../lib/convert';
+import { suggestPairings, type PairingInput } from '../../lib/pairing';
+import { formatMinutes } from '../../lib/format';
+
+export const getStaticPaths = (async () => {
+  const entries = await getCollection('recipes');
+  const inputs: PairingInput[] = entries.map((e) => ({
+    slug: e.id,
+    course: e.data.course,
+    cuisine: e.data.cuisine,
+    tags: e.data.tags,
+    main: e.data.main,
+    pairsWith: e.data.pairsWith,
+  }));
+  const bySlug = new Map(entries.map((e) => [e.id, e]));
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      pairs: suggestPairings(inputs[i]!, inputs).map((s) => bySlug.get(s)!),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = { entry: CollectionEntry<'recipes'>; pairs: CollectionEntry<'recipes'>[] };
+const { entry, pairs } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const ingredients = d.ingredients.map((ing) => {
+  const m = toMetric(ing);
+  return { text: ing.text, metric: m ? formatMetric(m) : undefined };
+});
+const hasMetric = ingredients.some((i) => i.metric);
+const sourceHost = d.source ? new URL(d.source).hostname.replace(/^www\./, '') : undefined;
+---
+<Base title={d.title} description={d.description}>
+  <article class="recipe" lang={d.lang}>
+    <header class="recipe-head">
+      <figure class="snapshot">
+        {d.image
+          ? <Image src={d.image} alt="" widths={[480, 960, 1440]} sizes="(min-width: 760px) 460px, calc(100vw - 60px)" loading="eager" />
+          : <Placeholder label="No photo yet" />}
+      </figure>
+      <div>
+        <h1>{d.title}</h1>
+        <p class="recipe-desc">{d.description}</p>
+        <ul class="facts" lang="en">
+          <li><strong>{formatMinutes(d.prepMinutes + d.cookMinutes)}</strong> <span class="muted">total</span></li>
+          <li><span class="muted">prep</span> {formatMinutes(d.prepMinutes)}</li>
+          <li><span class="muted">cook</span> {formatMinutes(d.cookMinutes)}</li>
+          {d.servings && <li><span class="muted">serves</span> {d.servings}</li>}
+        </ul>
+        <ul class="chips" lang="en" aria-label="Course and categories">
+          <li><a class="chip" href={`/?course=${d.course}`}>{d.course}</a></li>
+          {d.cuisine && <li><a class="chip" href={`/?cuisine=${encodeURIComponent(d.cuisine)}`}>{d.cuisine}</a></li>}
+          {d.categories.map((c) => <li><a class="chip" href={`/?cat=${encodeURIComponent(c)}`}>{c}</a></li>)}
+          {d.tags.map((t) => <li><span class="chip">#{t}</span></li>)}
+        </ul>
+        {d.source && (
+          <p class="source" lang="en">From <a href={d.source} rel="noopener">{sourceHost}</a></p>
+        )}
+        <div class="planner-row" lang="en">
+          <button class="btn" type="button" data-add-to-planner data-slug={entry.id}>+ Add to planner</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="recipe-body">
+      <section class="ingredients" aria-labelledby="ingredients-h">
+        <div class="section-head" lang="en">
+          <h2 id="ingredients-h">Ingredients</h2>
+          {hasMetric && (
+            <button class="btn" type="button" aria-pressed="false" data-grams-toggle>Show in grams</button>
+          )}
+        </div>
+        <ul class="ingredient-list">
+          {ingredients.map((ing) => (
+            <li data-ingredient data-metric={ing.metric}>
+              <label>
+                <input type="checkbox" />
+                <span class="line">{ing.text}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="method">
+        <Content />
+      </section>
+    </div>
+  </article>
+
+  {pairs.length > 0 && (
+    <section class="pairings" aria-labelledby="pairs-h">
+      <h2 id="pairs-h">Goes well with</h2>
+      <ul class="card-grid">
+        {pairs.map((p, i) => (
+          <li>
+            <RecipeCard
+              slug={p.id}
+              title={p.data.title}
+              image={p.data.image}
+              totalMinutes={p.data.prepMinutes + p.data.cookMinutes}
+              course={p.data.course}
+              lang={p.data.lang}
+              tilt={i % 2 ? 'left' : 'right'}
+              headingLevel="h3"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<script>
+  import '../../scripts/grams-toggle';
+</script>

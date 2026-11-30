@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import FilterPanel from '../components/FilterPanel.astro';
+import { toSummary } from '../lib/summary';
+import { COURSES, LANGS } from '../lib/units';
+
+const entries = (await getCollection('recipes')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const summaries = entries.map((e) => toSummary(e.id, e.data));
+
+const uniq = (xs: Iterable<string>) => [...new Set(xs)].sort((a, b) => a.localeCompare(b));
+const courses = COURSES.filter((c) => summaries.some((s) => s.course === c));
+const langs = LANGS.filter((l) => summaries.some((s) => s.lang === l));
+const categories = uniq(summaries.flatMap((s) => s.categories));
+const cuisines = uniq(summaries.flatMap((s) => (s.cuisine ? [s.cuisine] : [])));
+const items = uniq(summaries.flatMap((s) => s.items));
+
+// Inline the index so filtering needs no extra request; escape "<" for a safe <script> body.
+const indexJson = JSON.stringify(summaries).replace(/</g, '\\u003c');
+---
+<Base title="Cookbook" description="A personal recipe notebook.">
+  <h1 class="visually-hidden">Recipes</h1>
+  <div class="index-layout">
+    <aside class="filter-aside">
+      <FilterPanel courses={courses} categories={categories} cuisines={cuisines} items={items} langs={langs} />
+    </aside>
+    <section aria-label="Recipes">
+      <ul class="card-grid">
+        {entries.map((e, i) => (
+          <li>
+            <RecipeCard
+              slug={e.id}
+              title={e.data.title}
+              image={e.data.image}
+              totalMinutes={e.data.prepMinutes + e.data.cookMinutes}
+              course={e.data.course}
+              lang={e.data.lang}
+              tilt={i % 2 ? 'right' : 'left'}
+            />
+          </li>
+        ))}
+      </ul>
+      <p class="no-results" data-no-results hidden>No recipes match these filters.</p>
+    </section>
+  </div>
+  <script is:inline type="application/json" id="recipe-index" set:html={indexJson} />
+</Base>
+
+<script>
+  import '../scripts/index-filter';
+</script>
