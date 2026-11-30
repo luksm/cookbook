@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.superpowers/
+test-results/
+playwright-report/
+*.log
+.firebase/
