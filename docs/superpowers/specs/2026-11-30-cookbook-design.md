@@ -98,6 +98,7 @@ ingredients:
   - { item: garlic, qty: 6, unit: clove, text: "6 cloves garlic, minced" }
   - { item: flour, qty: 0.5, unit: cup, text: "1/2 cup all-purpose flour" }
   - { item: lemon, qty: 1, text: "1 lemon" }
+main: chicken           # optional main ingredient, used by pairing
 pairsWith: [crispy-smashed-potatoes]   # optional explicit pairings (slugs)
 ---
 
@@ -183,7 +184,7 @@ The importer agent may suggest `pairsWith` from the recipes already in the colle
 ### Auth and security
 
 - Firebase Auth with the Google provider.
-- `firestore.rules` allows read and write only when `request.auth.token.email` is in a hard-coded allowlist (starting with the owner's email) and `email_verified` is true. Everything else is denied.
+- `firestore.rules` allows read and write only when the user's verified email has a document in an `allowlist` collection, which is managed in the Firebase console. This keeps personal emails out of the public repo. Everything else is denied.
 - The Firebase web config is public by design. The rules are the real protection.
 
 ### Import agent
