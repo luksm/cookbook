@@ -32,4 +32,4 @@ ingredients:
 
 ## Notes
 
-Sample recipe for development. Safe to delete.
+Sample recipe for development. The unit tests and the deploy don't need it (they use copies in `tests/fixtures/sample-recipes/`), but the end-to-end tests (`npm run e2e`) do: if you delete the sample recipes, update or drop `e2e/browse.spec.ts` and `e2e/planner.spec.ts`.

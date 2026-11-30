@@ -68,11 +68,15 @@ export const removeItem = (id: string, day: Day, meal: Meal, index: number, expe
     if (at >= 0) items.splice(at, 1);
   });
 
-export const toggleChecked = (id: string, itemKey: string) =>
+/**
+ * Set (not flip) an item's tick, so two people ticking the same item at once
+ * both end up with it ticked. Idempotent.
+ */
+export const setChecked = (id: string, itemKey: string, checked: boolean) =>
   mutate(id, (w) => {
-    const i = w.shopping.checked.indexOf(itemKey);
-    if (i >= 0) w.shopping.checked.splice(i, 1);
-    else w.shopping.checked.push(itemKey);
+    const has = w.shopping.checked.includes(itemKey);
+    if (checked && !has) w.shopping.checked.push(itemKey);
+    if (!checked && has) w.shopping.checked = w.shopping.checked.filter((k) => k !== itemKey);
   });
 
 export const addExtra = (id: string, text: string) =>
@@ -80,10 +84,11 @@ export const addExtra = (id: string, text: string) =>
     w.shopping.extras.push({ id: crypto.randomUUID(), text, checked: false });
   });
 
-export const toggleExtra = (id: string, extraId: string) =>
+/** Set (not flip) an extra's tick. Idempotent; no-op if the extra is gone. */
+export const setExtraChecked = (id: string, extraId: string, checked: boolean) =>
   mutate(id, (w) => {
     const e = w.shopping.extras.find((x) => x.id === extraId);
-    if (e) e.checked = !e.checked;
+    if (e) e.checked = checked;
   });
 
 export const removeExtra = (id: string, extraId: string) =>

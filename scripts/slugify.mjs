@@ -13,4 +13,10 @@ if (!title) {
   console.error('usage: slugify.mjs  (title on stdin)');
   process.exit(64);
 }
-console.log(slugify(title));
+const slug = slugify(title);
+if (!slug) {
+  // e.g. a title with no Latin letters or digits: never let a caller write to recipes//
+  console.error('slugify.mjs: the title produced an empty slug');
+  process.exit(65);
+}
+console.log(slug);

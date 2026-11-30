@@ -9,13 +9,36 @@ export const AISLE_ORDER: readonly Aisle[] = ['produce', 'dairy', 'meat-fish', '
 export type ShoppingLine = {
   item: string;
   aisle: Aisle;
-  /** Unrounded. Unit '' is a bare count (qty without a unit). */
+  /** Unrounded. Unit '' is a count (qty without a unit, or unit `whole`). */
   amounts: { qty: number; unit: string; approx: boolean }[];
   /** Recipe titles, de-duplicated. */
   recipes: string[];
 };
 
 type RecipeInfo = { title: string; ingredients: Ingredient[] };
+type Amount = ShoppingLine['amounts'][number];
+
+/** A bare count and `whole` are the same thing on a shopping list: both become ''. */
+const countUnit = (unit: string | undefined): string => (unit === undefined || unit === 'whole' ? '' : unit);
+
+/**
+ * Sum one item's amounts. If every amount uses the same unit, sum in that unit
+ * (2 tbsp + 3 tbsp = 5 tbsp). Only when units differ convert to metric where
+ * possible ("metric when mixed"), keeping what can't convert side by side.
+ */
+function sumAmounts(ings: Ingredient[]): Amount[] {
+  const units = new Set(ings.map((i) => countUnit(i.unit)));
+  const out: Amount[] = [];
+  for (const ing of ings) {
+    const part: Amount = (units.size > 1 && toMetric(ing)) || { qty: ing.qty!, unit: countUnit(ing.unit), approx: false };
+    const existing = out.find((x) => x.unit === part.unit);
+    if (existing) {
+      existing.qty += part.qty;
+      existing.approx ||= part.approx;
+    } else out.push({ ...part });
+  }
+  return out;
+}
 
 export function buildShoppingList(
   week: WeekDoc,
@@ -23,6 +46,8 @@ export function buildShoppingList(
   aisles: Record<string, Aisle>,
 ): { lines: ShoppingLine[]; missing: string[] } {
   const byItem = new Map<string, ShoppingLine>();
+  /** Ingredients with a usable qty, per item, summed once all recipes are read. */
+  const parts = new Map<string, Ingredient[]>();
   const missing: string[] = [];
 
   for (const day of DAYS) {
@@ -42,23 +67,17 @@ export function buildShoppingList(
             byItem.set(ing.item, line);
           }
           if (!line.recipes.includes(recipe.title)) line.recipes.push(recipe.title);
-
-          const m = toMetric(ing);
-          let part: { qty: number; unit: string; approx: boolean } | null = null;
-          if (m) part = m;
-          else if (ing.qty !== undefined && Number.isFinite(ing.qty) && ing.qty > 0) {
-            part = { qty: ing.qty, unit: ing.unit ?? '', approx: false };
+          if (ing.qty !== undefined && Number.isFinite(ing.qty) && ing.qty > 0) {
+            let ps = parts.get(ing.item);
+            if (!ps) parts.set(ing.item, (ps = []));
+            ps.push(ing);
           }
-          if (!part) continue;
-          const existing = line.amounts.find((x) => x.unit === part.unit);
-          if (existing) {
-            existing.qty += part.qty;
-            existing.approx ||= part.approx;
-          } else line.amounts.push({ ...part });
         }
       }
     }
   }
+
+  for (const [item, ps] of parts) byItem.get(item)!.amounts = sumAmounts(ps);
 
   const lines = [...byItem.values()].sort(
     (a, b) =>
@@ -66,8 +85,6 @@ export function buildShoppingList(
   );
   return { lines, missing };
 }
-
-type Amount = ShoppingLine['amounts'][number];
 
 /** "8 clove", "1" (bare count), "250 g", "≈ 63 g", "1.25 kg". */
 export function formatAmount(a: Amount): string {

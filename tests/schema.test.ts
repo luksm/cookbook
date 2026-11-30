@@ -6,8 +6,10 @@ import { makeRecipeSchema } from '../src/lib/schema';
 
 const schema = makeRecipeSchema(() => z.string());
 
+// Copies of the sample recipes, so these tests don't depend on recipes/ (which may be deleted).
 const seedSlugs = ['lemon-garlic-roast-chicken', 'crispy-smashed-potatoes', 'pao-de-queijo'];
-const seed = (slug: string) => matter(readFileSync(`recipes/${slug}/index.md`, 'utf8')).data;
+const seed = (slug: string) =>
+  matter(readFileSync(new URL(`./fixtures/sample-recipes/${slug}/index.md`, import.meta.url), 'utf8')).data;
 
 const valid = () => ({
   title: 'Test Recipe',

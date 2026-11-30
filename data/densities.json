@@ -8,7 +8,7 @@
   "oats": { "gPerCup": 90 },
   "cocoa": { "gPerCup": 85 },
   "honey": { "gPerCup": 340 },
-  "grated cheese": { "gPerCup": 100 },
+  "cheese": { "gPerCup": 100 },
   "water": { "liquid": true },
   "milk": { "liquid": true },
   "oil": { "liquid": true },

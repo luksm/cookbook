@@ -10,6 +10,8 @@ import { slugify } from '../src/lib/slug';
 const root = resolve(__dirname, '..');
 const fixtures = resolve(__dirname, 'fixtures');
 const fixtureRecipes = join(fixtures, 'recipes');
+// Copies of the sample recipes: the tests must not depend on recipes/, which may be deleted.
+const sampleRecipes = join(fixtures, 'sample-recipes');
 
 // Async (not spawnSync): the fetch-image tests need this process's event loop to serve HTTP.
 function run(script: string, args: string[], stdin?: string) {
@@ -61,13 +63,13 @@ describe('find-by-source', () => {
     expect(r.err).toMatch(/failed/);
   });
 
-  it('matches a real seed source with variants (default recipes dir)', async () => {
+  it('matches a sample recipe source with variants (sample-recipes fixture)', async () => {
     for (const u of [
       'https://example.com/lemon-garlic-roast-chicken',
       'https://www.example.com/lemon-garlic-roast-chicken/',
       'https://example.com/lemon-garlic-roast-chicken?utm_medium=x&utm_campaign=y',
     ]) {
-      const r = await run('find-by-source.mjs', [u]);
+      const r = await run('find-by-source.mjs', [u, sampleRecipes]);
       expect(r.code, u).toBe(1);
       expect(r.out).toBe('lemon-garlic-roast-chicken');
     }
@@ -131,10 +133,17 @@ describe('list-taxonomy', () => {
     expect(t.cuisines).toEqual([]);
   });
 
-  it('includes seed items by default', async () => {
-    const t = JSON.parse((await run('list-taxonomy.mjs', [])).out);
+  it('lists sample recipe items and slugs', async () => {
+    const t = JSON.parse((await run('list-taxonomy.mjs', [sampleRecipes])).out);
     expect(t.items).toContain('garlic');
     expect(t.items).toContain('olive oil');
+    expect(t.slugs).toEqual(['crispy-smashed-potatoes', 'lemon-garlic-roast-chicken', 'pao-de-queijo']);
+  });
+
+  it('runs on the default recipes dir (whatever it holds, even nothing)', async () => {
+    const r = await run('list-taxonomy.mjs', []);
+    expect(r.code).toBe(0);
+    expect(Array.isArray(JSON.parse(r.out).slugs)).toBe(true);
   });
 });
 
@@ -150,6 +159,13 @@ describe('slugify.mjs', () => {
     expect(r.code).toBe(0);
     expect(r.out).toBe(slugify(title));
     expect(r.out).toBe('soup-echo-x-echo-y-q-s');
+  });
+
+  it('exits 65 with no output when the slug would be empty (non-Latin title)', async () => {
+    const r = await run('slugify.mjs', [], 'Борщ\n');
+    expect(r.code).toBe(65);
+    expect(r.out).toBe('');
+    expect(r.err).toMatch(/empty slug/);
   });
 
   it('agrees with src/lib/slug.ts on accented input', async () => {

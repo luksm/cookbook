@@ -24,14 +24,40 @@ URLs and titles come from untrusted web pages and contain characters the shell t
 
 ## Format rules
 
-Front-matter fields, in this order: `title`, `description`, `image`, `source`, `added`, `lang`, `course`, `categories`, `cuisine`, `tags`, `main`, `prepMinutes`, `cookMinutes`, `servings`, `ingredients`, `pairsWith`. Copy `recipes/lemon-garlic-roast-chicken/index.md` for the exact shape (ingredients are one-line flow maps; quote `text` with double quotes and escape inner quotes).
+Front-matter fields, in this order: `title`, `description`, `image`, `source`, `added`, `lang`, `course`, `categories`, `cuisine`, `tags`, `main`, `prepMinutes`, `cookMinutes`, `servings`, `ingredients`, `pairsWith`. Follow this example for the exact shape (ingredients are one-line flow maps; quote `text` with double quotes and escape inner quotes; leave out optional fields you don't have, never write them empty):
+
+```
+---
+title: Lemon Garlic Roast Chicken
+description: A whole chicken roasted over lemon and garlic until the skin crackles.
+image: hero.webp
+source: https://example.com/lemon-garlic-roast-chicken
+added: 2026-11-30
+lang: en
+course: main
+categories: [chicken, weeknight, oven]
+cuisine: french
+tags: [gluten-free]
+main: chicken
+prepMinutes: 15
+cookMinutes: 60
+servings: 4
+ingredients:
+  - { item: chicken, qty: 1, unit: whole, text: "1 whole chicken (about 1.5 kg)" }
+  - { item: garlic, qty: 6, unit: clove, text: "6 cloves garlic, minced" }
+  - { item: flour, qty: 0.5, unit: cup, text: "1/2 cup all-purpose flour" }
+  - { item: lemon, qty: 1, unit: whole, text: "1 lemon" }
+  - { item: salt, text: "Salt to taste" }
+pairsWith: [crispy-smashed-potatoes]
+---
+```
 
 - `title`: as published, in the original language.
 - `description`: the recipe's own one-line description, trimmed to one sentence, in the original language. If it has none, write a short one in the recipe's language and report it as a guess.
 - `source`: the exact URL given (the page URL, not a tracking variant; drop `utm_*`).
 - `added`: today's date, `YYYY-MM-DD` (`date +%F`).
 - `lang`: `en` or `pt`, detected from the recipe text. Any other language: stop and report; do not import.
-- `course`: exactly one of breakfast, starter, main, side, salad, soup, dessert, baking, drink, snack, sauce. Oven-baked cakes, breads and cookies are `baking` (as `pao-de-queijo` is); chilled or plated sweets are `dessert`. Always report this as a guess.
+- `course`: exactly one of breakfast, starter, main, side, salad, soup, dessert, baking, drink, snack, sauce. Oven-baked cakes, breads and cookies (e.g. pão de queijo) are `baking`; chilled or plated sweets are `dessert`. Always report this as a guess.
 - `categories`, `tags`, `cuisine`, `main`: lowercase English, only `a-z 0-9 space -`, even for Portuguese recipes. Reuse existing names from `list-taxonomy` first. `main` is the main ingredient as a canonical `item` name, if there is an obvious one.
 - `prepMinutes`, `cookMinutes`: integers from ISO 8601 durations (`PT1H15M` = 75). Use `0` if absent and report it. If only `totalTime` exists, set `cookMinutes` to it, `prepMinutes` to 0, and report the guess. If `prepTime` equals `totalTime` and there is no `cookTime`, keep `prepMinutes` and set `cookMinutes: 0`, and report it.
 - `servings`: an integer, from `recipeYield` (take the first number); omit if unknown.
@@ -42,7 +68,7 @@ Front-matter fields, in this order: `title`, `description`, `image`, `source`, `
   - `unit`: ONLY one of g, kg, ml, l, tsp, tbsp, cup, oz, lb, fl-oz, clove, whole, pinch, slice, can, bunch, piece. Map synonyms (colher de sopa -> tbsp, colher de cha -> tsp, xicara -> cup, dente -> clove, pitada -> pinch, lata -> can, maco -> bunch, fatia -> slice). A plain count of a whole item ("2 large eggs", "4 ovos", "3 cenouras") is `qty: N, unit: whole`. If no listed unit fits, leave `unit` out (keep `qty` only if it is a plain count of the item). The same item may appear on several lines (e.g. sugar for the cake and for the glaze): keep one entry per source line. Never invent units; `qty` stays in the recipe's original measure, do not convert it.
   - Ingredient section headings in the source ("For the sauce") are not ingredients: skip them.
 - `pairsWith`: optional. Only slugs that exist (`slugs` in `list-taxonomy` output, or Glob `recipes/*`), and only when the pairing is obvious. Omit otherwise.
-- Slug: `node scripts/slugify.mjs <<< '<title>'` (stdin, see "Shell quoting"; runs the same `slugify` the site uses). Compute it before step 4. Never hand-roll it. If `recipes/<slug>/` already exists, stop and report the collision.
+- Slug: `node scripts/slugify.mjs <<< '<title>'` (stdin, see "Shell quoting"; runs the same `slugify` the site uses). Compute it before step 4. Never hand-roll it. If the slug comes out empty or the script exits non-zero (it exits 65 for an empty slug, e.g. a title with no Latin letters or digits), stop and report it; never write to `recipes/` or `recipes//`. If `recipes/<slug>/` already exists, stop and report the collision.
 
 ## Body
 

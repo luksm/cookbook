@@ -1,7 +1,7 @@
 import { initGate } from './auth-gate';
 import { initWeekNav } from './week-nav';
 import aisleMap from '../../data/aisles.json';
-import { addExtra, removeExtra, toggleChecked, toggleExtra, watchWeek } from '../lib/planner-store';
+import { addExtra, removeExtra, setChecked, setExtraChecked, watchWeek } from '../lib/planner-store';
 import type { WeekDoc } from '../lib/plan-types';
 import type { Ingredient } from '../lib/schema';
 import { AISLE_ORDER, buildShoppingList, formatAmounts, type Aisle } from '../lib/shopping';
@@ -69,7 +69,7 @@ function render(): void {
         const ul = el('ul', { class: 'shop-list' });
         for (const line of lines.filter((l) => l.aisle === aisle)) {
           const box = el('input', { type: 'checkbox', checked: checked.has(line.item) });
-          box.addEventListener('change', () => save(toggleChecked(week(), line.item)));
+          box.addEventListener('change', () => save(setChecked(week(), line.item, box.checked)));
           const amount = formatAmounts(line.amounts);
           const label = el('label', {}, box, el('span', { class: 'shop-item' }, line.item), amount ? el('span', { class: 'shop-qty' }, amount) : '');
           const li = el('li', {}, label, el('span', { class: 'shop-recipes' }, line.recipes.join(' · ')));
@@ -87,7 +87,7 @@ function render(): void {
   extrasEl.replaceChildren(
     ...plan.shopping.extras.map((x) => {
       const box = el('input', { type: 'checkbox', checked: x.checked });
-      box.addEventListener('change', () => save(toggleExtra(week(), x.id)));
+      box.addEventListener('change', () => save(setExtraChecked(week(), x.id, box.checked)));
       const remove = el('button', { type: 'button', class: 'icon-btn small', title: 'Remove' }, '×');
       remove.setAttribute('aria-label', `Remove ${x.text}`);
       remove.addEventListener('click', () => {

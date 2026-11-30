@@ -14,9 +14,9 @@ servings: 6
 ingredients:
   - { item: tapioca flour, qty: 500, unit: g, text: "500 g de polvilho azedo" }
   - { item: milk, qty: 1, unit: cup, text: "1 xícara de leite" }
-  - { item: olive oil, qty: 0.5, unit: cup, text: "1/2 xícara de óleo" }
+  - { item: oil, qty: 0.5, unit: cup, text: "1/2 xícara de óleo" }
   - { item: egg, qty: 2, unit: whole, text: "2 ovos" }
-  - { item: grated cheese, qty: 2, unit: cup, text: "2 xícaras de queijo minas curado ralado" }
+  - { item: cheese, qty: 2, unit: cup, text: "2 xícaras de queijo minas curado ralado" }
   - { item: salt, qty: 1, unit: tsp, text: "1 colher de chá de sal" }
 ---
 
@@ -28,4 +28,4 @@ ingredients:
 
 ## Notas
 
-Receita de exemplo para desenvolvimento. Pode apagar.
+Receita de exemplo para desenvolvimento. Os testes unitários e o deploy não precisam dela (usam cópias em `tests/fixtures/sample-recipes/`), mas os testes end-to-end (`npm run e2e`) sim: se apagar as receitas de exemplo, atualize ou remova `e2e/browse.spec.ts` e `e2e/planner.spec.ts`.

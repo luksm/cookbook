@@ -7,7 +7,7 @@
   "parsley": "produce", "cilantro": "produce", "basil": "produce", "thyme": "produce",
   "rosemary": "produce", "apple": "produce", "banana": "produce", "avocado": "produce",
   "milk": "dairy", "butter": "dairy", "egg": "dairy", "cream": "dairy", "yogurt": "dairy",
-  "grated cheese": "dairy", "cheese": "dairy", "parmesan": "dairy", "mozzarella": "dairy",
+  "cheese": "dairy", "parmesan": "dairy", "mozzarella": "dairy",
   "sour cream": "dairy",
   "chicken": "meat-fish", "beef": "meat-fish", "pork": "meat-fish", "bacon": "meat-fish",
   "sausage": "meat-fish", "ground beef": "meat-fish", "lamb": "meat-fish", "salmon": "meat-fish",

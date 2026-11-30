@@ -44,6 +44,20 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      # Rules first: if the service account lacks Firebase Rules Admin, the job
+      # fails here, before Hosting is touched, instead of half-deploying.
+      - name: Deploy Firestore rules
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          umask 077
+          CREDS="$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$CREDS"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$CREDS"
+          export GOOGLE_APPLICATION_CREDENTIALS="$CREDS"
+          # Uses the firebase-tools version pinned by package.json / package-lock.json
+          npx --no-install firebase-tools deploy --only firestore:rules --project "$PUBLIC_FIREBASE_PROJECT_ID" --non-interactive
+
       - name: Deploy to Hosting (live)
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -51,14 +65,3 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: ${{ vars.PUBLIC_FIREBASE_PROJECT_ID }}
           channelId: live
-
-      - name: Deploy Firestore rules
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          umask 077
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          # Uses the firebase-tools version pinned by package.json / package-lock.json
-          npx --no-install firebase-tools deploy --only firestore:rules --project "$PUBLIC_FIREBASE_PROJECT_ID" --non-interactive
-          rm -f "$RUNNER_TEMP/sa.json"

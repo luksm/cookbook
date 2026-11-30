@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, setDoc } from 'firebase/firestore';
-import { addExtra, addItem, removeExtra, removeItem, setDb, toggleChecked, toggleExtra, watchWeek } from '../src/lib/planner-store';
+import { doc, getDocFromServer, setDoc } from 'firebase/firestore';
+import {
+  addExtra, addItem, normalizeWeek, removeExtra, removeItem, setChecked, setDb, setExtraChecked, watchWeek,
+} from '../src/lib/planner-store';
 import { emptyWeek, type WeekDoc } from '../src/lib/plan-types';
 import { asUser, client, closeClients } from './emulator';
 
@@ -26,6 +28,12 @@ beforeEach(async () => {
   await setDoc(doc(client('owner'), `allowlist/${EMAIL}`), { ok: true });
   setDb(asUser(EMAIL)); // go through the real rules as an allowlisted user
 });
+
+/** The stored week, read from the server (not the local cache). */
+async function serverWeek(): Promise<WeekDoc> {
+  const snap = await getDocFromServer(doc(asUser(EMAIL), 'households', 'home', 'weeks', WEEK));
+  return normalizeWeek(snap.data() as Partial<WeekDoc> | undefined);
+}
 
 /** Resolve with the first snapshot satisfying `pred`. */
 function until(pred: (w: WeekDoc) => boolean): Promise<WeekDoc> {
@@ -89,18 +97,35 @@ describe('planner-store', () => {
     expect(err.code).toBe('permission-denied');
   });
 
-  it('toggles checked keys and manages extras', async () => {
-    await toggleChecked(WEEK, 'rice');
+  it('sets checked keys idempotently and manages extras', async () => {
+    await setChecked(WEEK, 'rice', true);
     await until((w) => w.shopping.checked.includes('rice'));
-    await toggleChecked(WEEK, 'rice');
+    await setChecked(WEEK, 'rice', false);
     await until((w) => w.shopping.checked.length === 0);
 
     await addExtra(WEEK, 'tea');
     const w = await until((x) => x.shopping.extras.length === 1);
     const id = w.shopping.extras[0].id;
-    await toggleExtra(WEEK, id);
+    await setExtraChecked(WEEK, id, true);
     await until((x) => x.shopping.extras[0]?.checked === true);
+    await setExtraChecked(WEEK, id, false);
+    await until((x) => x.shopping.extras[0]?.checked === false);
     await removeExtra(WEEK, id);
     await until((x) => x.shopping.extras.length === 0);
+    await setExtraChecked(WEEK, id, true); // gone: no-op, no throw
+  });
+
+  it('setChecked(true) twice (two people ticking at once) leaves the item checked', async () => {
+    // A toggle would end unchecked after two calls; a set stays checked.
+    await Promise.all([setChecked(WEEK, 'rice', true), setChecked(WEEK, 'rice', true)]);
+    expect((await serverWeek()).shopping.checked).toEqual(['rice']);
+    await setChecked(WEEK, 'rice', true);
+    await setChecked(WEEK, 'rice', true);
+    expect((await serverWeek()).shopping.checked).toEqual(['rice']);
+
+    await addExtra(WEEK, 'tea');
+    const id = (await serverWeek()).shopping.extras[0]!.id;
+    await Promise.all([setExtraChecked(WEEK, id, true), setExtraChecked(WEEK, id, true)]);
+    expect((await serverWeek()).shopping.extras[0]?.checked).toBe(true);
   });
 });

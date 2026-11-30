@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildShoppingList, type Aisle } from '../src/lib/shopping';
+import { buildShoppingList, formatAmounts, type Aisle } from '../src/lib/shopping';
 import { emptyWeek } from '../src/lib/plan-types';
 import type { Ingredient } from '../src/lib/schema';
 
@@ -85,6 +85,39 @@ describe('buildShoppingList', () => {
       { qty: 250, unit: 'g', approx: false },
       { qty: 1, unit: 'cup', approx: false },
     ]);
+  });
+
+  it('merges a bare count with whole as one count, shown as a bare number', () => {
+    const m = new Map<string, R>([
+      ['a', { title: 'A', ingredients: [ing('lemon', 1)] }],
+      ['b', { title: 'B', ingredients: [ing('lemon', 2, 'whole')] }],
+    ]);
+    const l = line(buildShoppingList(week('a', 'b'), m, aisles), 'lemon');
+    expect(l.amounts).toEqual([{ qty: 3, unit: '', approx: false }]);
+    expect(formatAmounts(l.amounts)).toBe('3');
+  });
+
+  it('sums in the shared unit when every amount uses it (no metric conversion)', () => {
+    const m = new Map<string, R>([
+      ['a', { title: 'A', ingredients: [ing('olive oil', 2, 'tbsp')] }],
+      ['b', { title: 'B', ingredients: [ing('olive oil', 3, 'tbsp')] }],
+      ['c', { title: 'C', ingredients: [ing('flour', 1, 'cup')] }],
+      ['d', { title: 'D', ingredients: [ing('flour', 0.5, 'cup')] }],
+    ]);
+    const r = buildShoppingList(week('a', 'b', 'c', 'd'), m, aisles);
+    expect(line(r, 'olive oil').amounts).toEqual([{ qty: 5, unit: 'tbsp', approx: false }]);
+    expect(formatAmounts(line(r, 'olive oil').amounts)).toBe('5 tbsp');
+    expect(line(r, 'flour').amounts).toEqual([{ qty: 1.5, unit: 'cup', approx: false }]);
+  });
+
+  it('converts to metric only when units differ (kg + g)', () => {
+    const m = new Map<string, R>([
+      ['a', { title: 'A', ingredients: [ing('potato', 1, 'kg'), ing('potato', 500, 'g')] }],
+      ['b', { title: 'B', ingredients: [ing('rice', 1, 'kg')] }],
+    ]);
+    const r = buildShoppingList(week('a', 'b'), m, aisles);
+    expect(line(r, 'potato').amounts).toEqual([{ qty: 1500, unit: 'g', approx: false }]);
+    expect(line(r, 'rice').amounts).toEqual([{ qty: 1, unit: 'kg', approx: false }]);
   });
 
   it('lists a repeated missing slug once', () => {

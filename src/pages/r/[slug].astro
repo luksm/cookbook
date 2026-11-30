@@ -30,7 +30,8 @@ const d = entry.data;
 const { Content } = await render(entry);
 
 const ingredients = d.ingredients.map((ing) => {
-  const m = toMetric(ing);
+  // Already metric (g/ml): nothing to show. kg/l still convert to g/ml.
+  const m = ing.unit === 'g' || ing.unit === 'ml' ? null : toMetric(ing);
   return { text: ing.text, metric: m ? formatMetric(m) : undefined };
 });
 const hasMetric = ingredients.some((i) => i.metric);

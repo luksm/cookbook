@@ -14,7 +14,7 @@ The `recipe-importer` agent (`.claude/agents/recipe-importer.md`) checks the URL
 
 ## Local development
 
-Requirements: Node >= 22.23.4 (`nvm use` reads `.nvmrc`), and Java >= 11 for the Firestore emulator (macOS: `brew install openjdk@21`).
+Requirements: Node >= 22.23.4 (`nvm use` reads `.nvmrc`), and Java 21 for the Firebase emulators (firebase-tools 15 needs it; CI uses 21 too; macOS: `brew install openjdk@21`).
 
 ```
 npm ci
@@ -29,7 +29,9 @@ Full local check (also runs the Firestore rules tests and the Playwright end-to-
 npm ci && npm test && npm run test:rules && npm run build && npm run e2e
 ```
 
-CI runs unit tests and the build on every push and pull request, and the rules tests on pull requests.
+CI runs unit tests and the build on pushes to `main` and on pull requests, and the rules tests on pull requests.
+
+The three sample recipes in `recipes/` can be deleted: the unit tests and the deploy use copies in `tests/fixtures/sample-recipes/`. Only the end-to-end tests (`npm run e2e`) use them, so update or drop `e2e/browse.spec.ts` and `e2e/planner.spec.ts` if you delete them.
 
 ## One-time setup
 
@@ -40,7 +42,11 @@ CI runs unit tests and the build on every push and pull request, and the rules t
 5. **Allowlist yourself:** in Firestore create the collection `allowlist` and add a document whose **id is your exact Google email, all lowercase** (e.g. `you@gmail.com`). Add one document per person who should use the planner. Emails live only in the console, never in this repo.
 6. **Authorized domains:** Authentication > Settings > Authorized domains. Your `<project>.web.app` and `<project>.firebaseapp.com` are there by default; add any custom domain.
 7. **Set `PUBLIC_FIREBASE_AUTH_DOMAIN` to the Hosting domain** you actually serve the site from (`<project>.web.app`, or your custom domain) rather than the default `*.firebaseapp.com`. Google sign-in uses a redirect flow, and a mismatched auth domain breaks it on mobile Safari (third-party storage blocking). See Firebase's redirect best practices if you use a custom domain.
-8. **Deploy credentials:** create a service account with the roles Firebase Hosting Admin and Firebase Rules Admin (or run `firebase init hosting:github`, which creates one), download its JSON key.
+8. **Deploy credentials:** the deploy needs a service account with **both** of these roles, however you create it:
+   - **Firebase Hosting Admin** (deploys the site)
+   - **Firebase Rules Admin** (deploys `firestore.rules`)
+
+   Either create one yourself in the Google Cloud console (IAM & Admin > Service accounts) with those two roles, or run `firebase init hosting:github`, which creates one but grants it Hosting roles only: **add Firebase Rules Admin to it afterwards** in IAM & Admin > IAM. If a deploy log says a permission is missing, also grant **Service Usage Consumer** and **API Keys Viewer**. Make sure the **Cloud Firestore API** is enabled for the project (creating the database in step 4 does this). Download the account's JSON key. The workflow deploys the rules before the site, so a missing role fails the run before anything goes live.
 9. **GitHub repo settings** > Secrets and variables > Actions:
    - Variables: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID` (the web config is public by design; the Firestore rules are the real protection).
    - Secret: `FIREBASE_SERVICE_ACCOUNT` (the full JSON key).
@@ -50,5 +56,5 @@ The workflows take the project id from the `PUBLIC_FIREBASE_PROJECT_ID` variable
 
 ## Deploys
 
-- Push to `main`: tests, build, deploy to the live site, deploy Firestore rules.
+- Push to `main`: tests, build, deploy Firestore rules, then deploy to the live site. HTML and the recipe JSON are served with `Cache-Control: no-cache` (so a new recipe shows up right away); hashed assets under `/_astro/` are cached for a year.
 - Pull request: tests, build, rules tests, and a preview channel (expires after 7 days). Pull requests from forks skip the preview because they have no secrets.
