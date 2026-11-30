@@ -1,0 +1,27 @@
+---
+// Three states, switched by src/scripts/auth-gate.ts: signed out, signed in
+// but not on the allowlist, and allowed (the slot). "loading" until Firebase
+// reports the auth state.
+---
+<div class="auth-gate" data-auth-gate data-state="loading">
+  <p class="gate-loading muted" data-gate="loading" role="status">Checking sign-in…</p>
+
+  <div class="gate-card" data-gate="signed-out" hidden>
+    <p>The planner and shopping list are private to the household. Recipes are open to everyone.</p>
+    <button class="btn btn-ink" type="button" data-sign-in>Sign in with Google</button>
+    <p class="hint" data-gate-error role="alert"></p>
+  </div>
+
+  <div class="gate-card" data-gate="not-allowed" hidden>
+    <p><strong>This account isn't allowed to use the planner.</strong></p>
+    <p class="muted">Signed in as <span data-gate-email></span>. Ask to be added, or try another account.</p>
+    <button class="btn" type="button" data-sign-out>Sign out</button>
+  </div>
+
+  <div class="gate-content" data-gate="allowed" hidden>
+    <slot />
+    <p class="whoami muted">
+      Signed in as <span data-gate-email></span>{' · '}<button class="link-btn" type="button" data-sign-out>Sign out</button>
+    </p>
+  </div>
+</div>

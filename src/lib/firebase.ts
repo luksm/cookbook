@@ -4,6 +4,7 @@ import {
   connectAuthEmulator,
   getAuth,
   onAuthStateChanged,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
   signOut as fbSignOut,
@@ -13,7 +14,9 @@ import {
 import { connectFirestoreEmulator, doc, getDoc, getFirestore, type Firestore } from 'firebase/firestore';
 
 const env = import.meta.env;
-const useEmulators = env.PUBLIC_USE_EMULATORS === 'true';
+// Read directly off import.meta.env so it is a build-time constant and
+// production bundles drop the emulator wiring.
+const useEmulators = import.meta.env.PUBLIC_USE_EMULATORS === 'true';
 
 let app: FirebaseApp | undefined;
 let authInst: Auth | undefined;
@@ -74,6 +77,15 @@ export async function signIn(): Promise<void> {
 
 export function signOut(): Promise<void> {
   return fbSignOut(auth());
+}
+
+// e2e hook, emulator builds only (the condition is a build-time constant, so
+// production bundles drop it): sign in as an Auth-emulator email/password user.
+if (import.meta.env.PUBLIC_USE_EMULATORS === 'true' && typeof window !== 'undefined') {
+  (window as unknown as { __cookbookTestSignIn: (e: string, p: string) => Promise<void> }).__cookbookTestSignIn =
+    async (email, password) => {
+      await signInWithEmailAndPassword(auth(), email, password);
+    };
 }
 
 /**

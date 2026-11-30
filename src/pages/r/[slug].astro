@@ -5,20 +5,15 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import Placeholder from '../../components/Placeholder.astro';
+import AddToPlanner from '../../components/AddToPlanner.astro';
 import { toMetric, formatMetric } from '../../lib/convert';
-import { suggestPairings, type PairingInput } from '../../lib/pairing';
+import { suggestPairings } from '../../lib/pairing';
+import { toPairingInput } from '../../lib/summary';
 import { formatMinutes } from '../../lib/format';
 
 export const getStaticPaths = (async () => {
   const entries = await getCollection('recipes');
-  const inputs: PairingInput[] = entries.map((e) => ({
-    slug: e.id,
-    course: e.data.course,
-    cuisine: e.data.cuisine,
-    tags: e.data.tags,
-    main: e.data.main,
-    pairsWith: e.data.pairsWith,
-  }));
+  const inputs = entries.map((e) => toPairingInput(e.id, e.data));
   const bySlug = new Map(entries.map((e) => [e.id, e]));
   return entries.map((entry, i) => ({
     params: { slug: entry.id },
@@ -68,7 +63,7 @@ const sourceHost = d.source ? new URL(d.source).hostname.replace(/^www\./, '') :
           <p class="source" lang="en">From <a href={d.source} rel="noopener">{sourceHost}</a></p>
         )}
         <div class="planner-row" lang="en">
-          <button class="btn" type="button" data-add-to-planner data-slug={entry.id}>+ Add to planner</button>
+          <AddToPlanner slug={entry.id} title={d.title} />
         </div>
       </div>
     </header>

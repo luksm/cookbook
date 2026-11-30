@@ -7,18 +7,18 @@ const chicken: RecipeSummary = {
   slug: 'lemon-garlic-roast-chicken', title: 'Lemon Garlic Roast Chicken',
   description: 'Crisp-skinned roast chicken with lemon.', lang: 'en', course: 'main',
   categories: ['dinner'], cuisine: 'american', tags: ['roast'], totalMinutes: 75,
-  items: ['chicken', 'garlic', 'flour', 'lemon', 'olive oil'], image: '/_astro/chicken.jpg',
+  items: ['chicken', 'garlic', 'flour', 'lemon', 'olive oil'], image: '/_astro/chicken.jpg', pairings: [],
 };
 const potatoes: RecipeSummary = {
   slug: 'crispy-smashed-potatoes', title: 'Crispy Smashed Potatoes',
   description: 'Boiled then smashed and roasted.', lang: 'en', course: 'side',
-  categories: ['dinner'], tags: [], totalMinutes: 40, items: ['potato', 'olive oil', 'garlic', 'salt'],
+  categories: ['dinner'], tags: [], totalMinutes: 40, items: ['potato', 'olive oil', 'garlic', 'salt'], pairings: [],
 };
 const pao: RecipeSummary = {
   slug: 'pao-de-queijo', title: 'Pão de Queijo',
   description: 'Brazilian cheese bread.', lang: 'pt', course: 'baking',
   categories: ['snack'], cuisine: 'brazilian', tags: ['gluten free'], totalMinutes: 15,
-  items: ['tapioca flour', 'cheese', 'milk', 'egg'],
+  items: ['tapioca flour', 'cheese', 'milk', 'egg'], pairings: [],
 };
 const all = [pao, chicken, potatoes];
 const f = (p: Partial<FilterState>): FilterState => ({ ...EMPTY_FILTER, ...p });

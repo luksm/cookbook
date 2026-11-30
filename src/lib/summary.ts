@@ -1,5 +1,6 @@
 import type { Course, Lang } from './units';
 import type { RecipeData } from './schema';
+import type { PairingInput } from './pairing';
 
 export type RecipeSummary = {
   slug: string;
@@ -15,9 +16,27 @@ export type RecipeSummary = {
   items: string[];
   /** Built image URL. */
   image?: string;
+  /** Top pairing suggestions (slugs), precomputed at build time. */
+  pairings: string[];
 };
 
-export function toSummary(slug: string, data: RecipeData<unknown>, imageUrl?: string): RecipeSummary {
+export function toPairingInput(slug: string, data: RecipeData<unknown>): PairingInput {
+  return {
+    slug,
+    course: data.course,
+    cuisine: data.cuisine,
+    tags: data.tags,
+    main: data.main,
+    pairsWith: data.pairsWith,
+  };
+}
+
+export function toSummary(
+  slug: string,
+  data: RecipeData<unknown>,
+  imageUrl?: string,
+  pairings: string[] = [],
+): RecipeSummary {
   return {
     slug,
     title: data.title,
@@ -30,5 +49,6 @@ export function toSummary(slug: string, data: RecipeData<unknown>, imageUrl?: st
     totalMinutes: data.prepMinutes + data.cookMinutes,
     items: data.ingredients.map((i) => i.item),
     ...(imageUrl ? { image: imageUrl } : {}),
+    pairings,
   };
 }

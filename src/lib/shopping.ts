@@ -1,4 +1,4 @@
-import { toMetric } from './convert';
+import { formatMetric, toMetric } from './convert';
 import { DAYS } from './week';
 import { MEALS, type WeekDoc } from './plan-types';
 import type { Ingredient } from './schema';
@@ -66,3 +66,20 @@ export function buildShoppingList(
   );
   return { lines, missing };
 }
+
+type Amount = ShoppingLine['amounts'][number];
+
+/** "8 clove", "1" (bare count), "250 g", "≈ 63 g", "1.25 kg". */
+export function formatAmount(a: Amount): string {
+  if (a.unit === 'g' || a.unit === 'ml') {
+    if (a.qty >= 1000) {
+      const big = Math.round(a.qty / 10) / 100;
+      return `${a.approx ? '≈ ' : ''}${big} ${a.unit === 'g' ? 'kg' : 'l'}`;
+    }
+    return formatMetric({ qty: a.qty, unit: a.unit, approx: a.approx });
+  }
+  const q = String(Math.round(a.qty * 100) / 100);
+  return a.unit ? `${q} ${a.unit}` : q;
+}
+
+export const formatAmounts = (amounts: Amount[]): string => amounts.map(formatAmount).join(' + ');
