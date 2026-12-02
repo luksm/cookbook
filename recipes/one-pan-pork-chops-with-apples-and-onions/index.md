@@ -15,7 +15,7 @@ cookMinutes: 16
 servings: 3
 ingredients:
   - { item: olive oil, qty: 2, unit: tbsp, text: "2 Tbsp olive oil (divided)" }
-  - { item: pork, qty: 4, unit: oz, text: "3-4 oz bone-in pork chops (whatever will comfortably fit in your pan)" }
+  - { item: pork, qty: 3, unit: whole, text: "3 bone-in pork chops, 4 oz each" }
   - { item: salt, text: "Kosher salt and black pepper (to taste)" }
   - { item: stock, qty: 0.75, unit: cup, text: "3/4 cup low sodium chicken stock" }
   - { item: mustard, qty: 1, unit: tsp, text: "1 tsp Dijon mustard (or whole-grain Dijon)" }
