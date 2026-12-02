@@ -1,0 +1,42 @@
+---
+import '@fontsource/caveat/700.css';
+import '@fontsource/lora/400.css';
+import '@fontsource/lora/400-italic.css';
+import '@fontsource/lora/600.css';
+import '../styles/notebook.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { themeBootScript } from '../lib/theme';
+
+type Props = { title: string; description?: string; wide?: boolean };
+const { title, description, wide = false } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/planner/', label: 'Planner' },
+  { href: '/shopping/', label: 'Shopping' },
+];
+const full = title === 'Cookbook' ? title : `${title} · Cookbook`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    {description && <meta name="description" content={description} />}
+    <script is:inline set:html={themeBootScript} />
+  </head>
+  <body>
+    <header class:list={['site-header', { wide }]}>
+      <a class="site-title" href="/">Cookbook</a>
+      <nav class="site-nav" aria-label="Main">
+        {nav.map((n) => (
+          <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>
+        ))}
+        <ThemeToggle />
+      </nav>
+    </header>
+    <main class:list={['page', { 'page-wide': wide }]}>
+      <slot />
+    </main>
+  </body>
+</html>

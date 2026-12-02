@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthGate from '../components/AuthGate.astro';
+import WeekNav from '../components/WeekNav.astro';
+---
+<Base title="Shopping list" description="Everything the week's planned recipes need.">
+  <div class="plan-head">
+    <h1>Shopping list</h1>
+  </div>
+  <AuthGate>
+    <WeekNav />
+    <p class="plan-status" data-shop-status role="status"></p>
+    <p class="banner" data-shop-missing role="status" hidden></p>
+    <div class="shop" data-shop-list></div>
+
+    <section class="shop-extras" aria-labelledby="extras-h">
+      <h2 id="extras-h">Extras</h2>
+      <form class="add-row" data-extra-form>
+        <label class="visually-hidden" for="extra-text">Add item</label>
+        <input class="field" id="extra-text" type="text" placeholder="Add item, e.g. kitchen roll" autocomplete="off" maxlength="200" />
+        <button class="btn btn-ink" type="submit">Add</button>
+      </form>
+      <ul class="shop-list" data-extras></ul>
+    </section>
+
+    <p class="plan-foot">
+      <a class="btn" href="/planner/" data-week-link><span aria-hidden="true">←</span> Planner for this week</a>
+    </p>
+  </AuthGate>
+</Base>
+
+<script>
+  import '../scripts/shopping';
+</script>

@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Signed in with a verified Google email that is listed in allowlist/{email}.
+    // The allowlist is managed in the Firebase console; clients cannot write it.
+    function isAllowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowlist/$(request.auth.token.email));
+    }
+
+    match /allowlist/{email} {
+      allow read: if request.auth != null && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    match /households/home/weeks/{week} {
+      allow read, write: if isAllowed();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

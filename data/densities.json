@@ -1,0 +1,20 @@
+{
+  "flour": { "gPerCup": 120 },
+  "sugar": { "gPerCup": 200 },
+  "brown sugar": { "gPerCup": 220 },
+  "powdered sugar": { "gPerCup": 120 },
+  "butter": { "gPerCup": 227 },
+  "rice": { "gPerCup": 185 },
+  "oats": { "gPerCup": 90 },
+  "cocoa": { "gPerCup": 85 },
+  "honey": { "gPerCup": 340 },
+  "cheese": { "gPerCup": 100 },
+  "water": { "liquid": true },
+  "milk": { "liquid": true },
+  "oil": { "liquid": true },
+  "olive oil": { "liquid": true },
+  "cream": { "liquid": true },
+  "stock": { "liquid": true },
+  "wine": { "liquid": true },
+  "vinegar": { "liquid": true }
+}

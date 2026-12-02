@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthGate from '../components/AuthGate.astro';
+import WeekNav from '../components/WeekNav.astro';
+---
+<Base title="Week planner" description="The household's meals for the week." wide>
+  <div class="plan-head">
+    <h1>Week planner</h1>
+  </div>
+  <AuthGate>
+    <WeekNav />
+    <p class="plan-status" data-plan-status role="status"></p>
+    <div class="plan-grid" data-plan-grid></div>
+    <p class="plan-foot">
+      <a class="btn" href="/shopping/" data-week-link>Shopping list for this week <span aria-hidden="true">→</span></a>
+    </p>
+  </AuthGate>
+</Base>
+
+<script>
+  import '../scripts/planner';
+</script>

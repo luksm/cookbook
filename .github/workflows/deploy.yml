@@ -1,0 +1,67 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_FIREBASE_API_KEY: ${{ vars.PUBLIC_FIREBASE_API_KEY }}
+      PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.PUBLIC_FIREBASE_PROJECT_ID }}
+      PUBLIC_FIREBASE_APP_ID: ${{ vars.PUBLIC_FIREBASE_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard against emulator builds
+        env:
+          EMU_VAR: ${{ vars.PUBLIC_USE_EMULATORS }}
+        run: |
+          if [ -n "${PUBLIC_USE_EMULATORS:-}" ] || [ -n "${EMU_VAR:-}" ]; then
+            echo "::error::PUBLIC_USE_EMULATORS must not be set for deploy builds"
+            exit 1
+          fi
+          if [ -z "${PUBLIC_FIREBASE_PROJECT_ID}" ]; then
+            echo "::error::Repo variable PUBLIC_FIREBASE_PROJECT_ID is not set"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      # Rules first: if the service account lacks Firebase Rules Admin, the job
+      # fails here, before Hosting is touched, instead of half-deploying.
+      - name: Deploy Firestore rules
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          umask 077
+          CREDS="$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$CREDS"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$CREDS"
+          export GOOGLE_APPLICATION_CREDENTIALS="$CREDS"
+          # Uses the firebase-tools version pinned by package.json / package-lock.json
+          npx --no-install firebase-tools deploy --only firestore:rules --project "$PUBLIC_FIREBASE_PROJECT_ID" --non-interactive
+
+      - name: Deploy to Hosting (live)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.PUBLIC_FIREBASE_PROJECT_ID }}
+          channelId: live

@@ -1,0 +1,11 @@
+---
+// Previous / next week links; src/scripts/week-nav.ts fills in hrefs and the label.
+---
+<nav class="week-nav" aria-label="Week" data-week-nav>
+  <a class="btn btn-small" href="?" data-week-prev><span aria-hidden="true">‹</span> Previous week</a>
+  <a class="btn btn-small" href="?" data-week-next>Next week <span aria-hidden="true">›</span></a>
+  <p class="week-label">
+    <span data-week-label></span>
+    <a class="this-week" href="?" data-week-this hidden>Back to this week</a>
+  </p>
+</nav>

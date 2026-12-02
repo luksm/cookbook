@@ -1,0 +1,40 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Placeholder from './Placeholder.astro';
+import { formatMinutes } from '../lib/format';
+import type { Course, Lang } from '../lib/units';
+
+type Props = {
+  slug: string;
+  title: string;
+  image?: ImageMetadata;
+  totalMinutes: number;
+  course: Course;
+  lang: Lang;
+  tilt?: 'left' | 'right';
+  headingLevel?: 'h2' | 'h3';
+};
+const { slug, title, image, totalMinutes, course, lang, tilt = 'left', headingLevel: H = 'h2' } = Astro.props;
+---
+<article class="card" data-card data-slug={slug}>
+  <figure class:list={['snapshot', { 'tilt-right': tilt === 'right' }]}>
+    {image
+      ? <Image src={image} alt="" widths={[320, 640]} sizes="(min-width: 900px) 280px, calc(100vw - 80px)" loading="lazy" />
+      : <Placeholder label="No photo yet" />}
+  </figure>
+  <div class="card-body">
+    <H class="card-title"><a href={`/r/${slug}/`} lang={lang}>{title}</a></H>
+    <p class="card-meta">
+      <span>{formatMinutes(totalMinutes)}</span>
+      <span aria-hidden="true">·</span>
+      <span>{course}</span>
+      <abbr class="lang-mark" title={lang === 'pt' ? 'Portuguese' : 'English'}>{lang.toUpperCase()}</abbr>
+    </p>
+  </div>
+</article>
+
+<style>
+  .card-meta { margin: 0; }
+  abbr { text-decoration: none; }
+</style>
