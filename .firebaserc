@@ -1,1 +1,5 @@
-{ "projects": { "default": "cookbook-REPLACE" } }
+{
+    "projects": {
+        "default": "cookbook-5834d"
+    }
+}

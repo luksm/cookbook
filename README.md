@@ -42,17 +42,30 @@ The three sample recipes in `recipes/` can be deleted: the unit tests and the de
 5. **Allowlist yourself:** in Firestore create the collection `allowlist` and add a document whose **id is your exact Google email, all lowercase** (e.g. `you@gmail.com`). Add one document per person who should use the planner. Emails live only in the console, never in this repo.
 6. **Authorized domains:** Authentication > Settings > Authorized domains. Your `<project>.web.app` and `<project>.firebaseapp.com` are there by default; add any custom domain.
 7. **Set `PUBLIC_FIREBASE_AUTH_DOMAIN` to the Hosting domain** you actually serve the site from (`<project>.web.app`, or your custom domain) rather than the default `*.firebaseapp.com`. Google sign-in uses a redirect flow, and a mismatched auth domain breaks it on mobile Safari (third-party storage blocking). See Firebase's redirect best practices if you use a custom domain.
-8. **Deploy credentials:** the deploy needs a service account with **both** of these roles, however you create it:
+8. **Deploy credentials:** the deploy needs a service account with **both** of these roles:
    - **Firebase Hosting Admin** (deploys the site)
    - **Firebase Rules Admin** (deploys `firestore.rules`)
 
-   Either create one yourself in the Google Cloud console (IAM & Admin > Service accounts) with those two roles, or run `firebase init hosting:github`, which creates one but grants it Hosting roles only: **add Firebase Rules Admin to it afterwards** in IAM & Admin > IAM. If a deploy log says a permission is missing, also grant **Service Usage Consumer** and **API Keys Viewer**. Make sure the **Cloud Firestore API** is enabled for the project (creating the database in step 4 does this). Download the account's JSON key. The workflow deploys the rules before the site, so a missing role fails the run before anything goes live.
-9. **GitHub repo settings** > Secrets and variables > Actions:
-   - Variables: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID` (the web config is public by design; the Firestore rules are the real protection).
-   - Secret: `FIREBASE_SERVICE_ACCOUNT` (the full JSON key).
+   Create it by hand: Google Cloud console (console.cloud.google.com, with your Firebase project selected in the top bar) > IAM & Admin > Service accounts > **Create service account**. Name it e.g. `github-deploy`, grant the two roles above, and finish. Open the new account > **Keys** > Add key > Create new key > **JSON**; a `.json` file downloads. Treat it like a password: don't commit it, and delete the local copy once it is in GitHub (step 9).
+
+   Don't use `firebase init hosting:github` for this: it stores the key under a different secret name (`FIREBASE_SERVICE_ACCOUNT_<PROJECT>`), adds its own duplicate workflows, and grants Hosting roles only. If a deploy log says a permission is missing, also grant **Service Usage Consumer** and **API Keys Viewer**. The **Cloud Firestore API** must be enabled (creating the database in step 4 does this). The workflow deploys the rules before the site, so a missing role fails the run before anything goes live.
+9. **GitHub repo settings:** on GitHub open the repo > **Settings** > **Secrets and variables** > **Actions**.
+   - **Variables tab** > New repository variable, once for each of the four values below. They come from the web app's config: Firebase console > ⚙ Project settings > **General** > *Your apps* > your web app > **SDK setup and configuration** > *Config*. It shows a `firebaseConfig` object; copy the values without quotes:
+
+     | Variable | `firebaseConfig` field | Looks like |
+     |---|---|---|
+     | `PUBLIC_FIREBASE_API_KEY` | `apiKey` | `AIzaSy…` (39 characters) |
+     | `PUBLIC_FIREBASE_AUTH_DOMAIN` | `authDomain`, **but see step 7**: use `<project-id>.web.app` (or your custom domain) | `cookbook-5834d.web.app` |
+     | `PUBLIC_FIREBASE_PROJECT_ID` | `projectId` | `cookbook-5834d` |
+     | `PUBLIC_FIREBASE_APP_ID` | `appId` | `1:123456789:web:abc123…` |
+
+     The other fields (`storageBucket`, `messagingSenderId`, `measurementId`) are not used. These values are public by design (they end up in the site's JavaScript), which is why they are variables, not secrets; the Firestore rules are the real protection. If *Your apps* is empty, add a web app first (step 2; skip "Also set up Firebase Hosting").
+   - **Secrets tab** > New repository secret: name `FIREBASE_SERVICE_ACCOUNT`, value = the **entire contents** of the JSON key file from step 8 (open it in a text editor and paste everything, braces included).
    - Do **not** set `PUBLIC_USE_EMULATORS`; the workflows fail if it is set.
 
-The workflows take the project id from the `PUBLIC_FIREBASE_PROJECT_ID` variable, so the placeholder in `.firebaserc` (`cookbook-REPLACE`) only matters for local `firebase` commands. Change it to your project id if you use them.
+   To deploy from your machine instead (`npm run firebase-deploy`), put the same four `PUBLIC_FIREBASE_*` lines in a `.env` file at the repo root (`PUBLIC_FIREBASE_API_KEY=AIzaSy…`, one per line; `.env` is git-ignored). Without it the build has no Firebase config and the planner can't sign in.
+
+The workflows take the project id from the `PUBLIC_FIREBASE_PROJECT_ID` variable, so `.firebaserc` (which names the default project) only matters for local `firebase` commands such as `npm run firebase-deploy`.
 
 ## Deploys
 
