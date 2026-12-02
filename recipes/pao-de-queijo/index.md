@@ -4,6 +4,7 @@
 # update or drop e2e/browse.spec.ts and e2e/planner.spec.ts.
 title: Pão de Queijo
 description: Pãezinhos de queijo mineiros, crocantes por fora e macios por dentro.
+image: hero.webp
 added: 2026-11-30
 lang: pt
 course: baking
