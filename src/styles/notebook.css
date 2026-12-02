@@ -193,7 +193,9 @@ a.chip:hover { text-decoration: underline; }
   transform: rotate(-1deg);
 }
 .snapshot.tilt-right { transform: rotate(1deg); }
-.snapshot img, .snapshot .placeholder { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* One crop for every photo: change --snapshot-ratio to resize all of them. */
+.snapshot { --snapshot-ratio: 3 / 2; }
+.snapshot img, .snapshot .placeholder { display: block; width: 100%; height: auto; aspect-ratio: var(--snapshot-ratio); object-fit: cover; }
 .snapshot::before,
 .snapshot::after {
   content: '';
@@ -236,7 +238,7 @@ a.chip:hover { text-decoration: underline; }
   display: flex;
   flex-direction: column;
 }
-.card .snapshot { margin: 14px 14px 0; aspect-ratio: 3 / 2; }
+.card .snapshot { margin: 14px 14px 0; }
 .card-body { padding: 0.75rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
 .card-title { font-size: 1.75rem; margin: 0; }
 .card-title a { color: var(--ink); text-decoration: none; }
@@ -312,7 +314,7 @@ a.chip:hover { text-decoration: underline; }
 
 .recipe { max-width: 1040px; }
 .recipe-head { display: grid; gap: 1.5rem; margin-bottom: 1.25rem; }
-.recipe-head .snapshot { aspect-ratio: 3 / 2; margin: 10px 6px 0; }
+.recipe-head .snapshot { margin: 10px 6px 0; }
 @media (min-width: 760px) {
   .recipe-head { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 2.5rem; }
 }
@@ -357,7 +359,7 @@ a.chip:hover { text-decoration: underline; }
 @media (max-width: 759px) {
   .pairings .card-grid { grid-template-columns: 1fr; gap: 1rem; }
   .pairings .card { flex-direction: row; align-items: center; }
-  .pairings .card .snapshot { flex: none; width: 96px; aspect-ratio: 1; margin: 10px 4px 10px 12px; }
+  .pairings .card .snapshot { --snapshot-ratio: 1; flex: none; width: 96px; margin: 10px 4px 10px 12px; }
   .pairings .snapshot::before, .pairings .snapshot::after { width: 34px; height: 12px; top: -5px; }
   .pairings .snapshot::before { left: -8px; }
   .pairings .snapshot::after { right: -8px; }
