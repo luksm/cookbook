@@ -5,7 +5,8 @@ import '@fontsource/lora/400-italic.css';
 import '@fontsource/lora/600.css';
 import '../styles/notebook.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { themeBootScript } from '../lib/theme';
+import InstallPrompt from '../components/InstallPrompt.astro';
+import { themeBootScript, iconBootScript } from '../lib/theme';
 
 type Props = { title: string; description?: string; wide?: boolean };
 const { title, description, wide = false } = Astro.props;
@@ -24,6 +25,13 @@ const full = title === 'Cookbook' ? title : `${title} · Cookbook`;
     <title>{full}</title>
     {description && <meta name="description" content={description} />}
     <script is:inline set:html={themeBootScript} />
+    <link rel="manifest" href="/manifest-light.webmanifest" data-icon="/manifest-{v}.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-light-32.png" data-icon="/icons/icon-{v}-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-light-192.png" data-icon="/icons/icon-{v}-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-light.png" data-icon="/icons/apple-touch-icon-{v}.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cookbook" />
+    <script is:inline set:html={iconBootScript} />
   </head>
   <body>
     <header class:list={['site-header', { wide }]}>
@@ -38,5 +46,6 @@ const full = title === 'Cookbook' ? title : `${title} · Cookbook`;
     <main class:list={['page', { 'page-wide': wide }]}>
       <slot />
     </main>
+    <InstallPrompt />
   </body>
 </html>
