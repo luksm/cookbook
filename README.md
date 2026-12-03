@@ -69,5 +69,5 @@ The workflows take the project id from the `PUBLIC_FIREBASE_PROJECT_ID` variable
 
 ## Deploys
 
-- Push to `main`: tests, build, deploy Firestore rules, then deploy to the live site. Pages (URLs ending in `/`, which Hosting enforces with `trailingSlash`), `.html` and `.json` are served with `Cache-Control: no-cache` (so a new recipe shows up right away); hashed assets under `/_astro/` are cached for a year.
+- Push to `main`: tests, build, deploy Firestore rules, then deploy to the live site. Pages (URLs ending in `/`, which Hosting enforces with `trailingSlash`), `.html`, `.json` and `.webmanifest` are served with `Cache-Control: no-cache` (so a new recipe shows up right away); hashed assets under `/_astro/` are cached for a year.
 - Pull request: tests, build, rules tests, and a preview channel (expires after 7 days). Pull requests from forks skip the preview because they have no secrets.

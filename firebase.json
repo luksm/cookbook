@@ -5,7 +5,7 @@
     "trailingSlash": true,
     "headers": [
       {
-        "regex": "^(?:.*/|.*\\.(?:html|json))$",
+        "regex": "^(?:.*/|.*\\.(?:html|json|webmanifest))$",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {

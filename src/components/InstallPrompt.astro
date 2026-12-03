@@ -1,0 +1,120 @@
+---
+// Phone-only "install this app" banner.
+// Android/Chrome: captures beforeinstallprompt and shows an Install button.
+// iOS has no install API, so it explains Share > Add to Home Screen instead.
+// Hidden when already installed, and for 30 days after "Not now".
+---
+<div class="install-banner" role="dialog" aria-labelledby="install-title" hidden data-install>
+  <img class="install-icon" src="/icons/icon-light-192.png" width="48" height="48" alt="" data-install-icon />
+  <div class="install-text">
+    <p class="install-title" id="install-title">Install Cookbook</p>
+    <p class="install-body" data-install-android hidden>Add it to your home screen for quick, full-screen access.</p>
+    <p class="install-body" data-install-ios hidden>
+      Tap
+      <svg class="share-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share">
+        <path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+      </svg>
+      then <strong>Add to Home Screen</strong>.
+    </p>
+  </div>
+  <div class="install-actions">
+    <button type="button" class="install-go" data-install-go hidden>Install</button>
+    <button type="button" class="install-later" data-install-later>Not now</button>
+  </div>
+</div>
+
+<style>
+  .install-banner {
+    position: fixed;
+    inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)) 0.75rem;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+  }
+  .install-banner[hidden] { display: none; }
+  .install-icon { flex: none; border-radius: 10px; }
+  .install-text { flex: 1; min-width: 0; }
+  .install-text p { margin: 0; line-height: 1.35; }
+  .install-title { font-family: var(--hand); font-size: 1.35rem; font-weight: 700; }
+  .install-body { font-size: 0.9rem; color: var(--pencil); }
+  .share-glyph { vertical-align: -2px; }
+  .install-actions { display: flex; flex-direction: column; gap: 0.3rem; flex: none; }
+  .install-actions button {
+    min-height: 36px;
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .install-go { border: 0; background: var(--ink); color: var(--paper); }
+  .install-later { border: 1px solid var(--line); background: transparent; color: var(--pencil); }
+</style>
+
+<script>
+  import { iconVariant } from '../lib/theme';
+
+  const DISMISS_KEY = 'install-dismissed-at';
+  const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
+
+  type InstallEvent = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> };
+
+  const banner = document.querySelector<HTMLElement>('[data-install]');
+  const installed =
+    matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const phone = matchMedia('(pointer: coarse)').matches;
+
+  function snoozed(): boolean {
+    try {
+      const at = Number(localStorage.getItem(DISMISS_KEY));
+      return at > 0 && Date.now() - at < SNOOZE_MS;
+    } catch { return false; }
+  }
+
+  if (banner && phone && !installed && !snoozed()) {
+    const q = <T extends Element>(sel: string) => banner.querySelector<T>(sel)!;
+    q<HTMLImageElement>('[data-install-icon]').src = `/icons/icon-${iconVariant(new Date().getHours())}-192.png`;
+    const hide = () => { banner.hidden = true; };
+
+    q<HTMLButtonElement>('[data-install-later]').addEventListener('click', () => {
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* ignore */ }
+      hide();
+    });
+
+    // iPadOS reports a Mac user agent, so also check for touch.
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+    if (ios) {
+      q<HTMLElement>('[data-install-ios]').hidden = false;
+      banner.hidden = false;
+    } else {
+      let deferred: InstallEvent | null = null;
+      const go = q<HTMLButtonElement>('[data-install-go]');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); // show our banner instead of the browser's mini-infobar
+        deferred = e as InstallEvent;
+        q<HTMLElement>('[data-install-android]').hidden = false;
+        go.hidden = false;
+        banner.hidden = false;
+      });
+      go.addEventListener('click', async () => {
+        if (!deferred) return;
+        hide();
+        await deferred.prompt();
+        deferred = null; // the event can only be used once
+      });
+      window.addEventListener('appinstalled', hide);
+    }
+  }
+</script>
