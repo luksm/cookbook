@@ -1,6 +1,7 @@
 ---
 title: Frango xadrez
 description: Um jantar com inspiração oriental para curtir a cozinha no fim de semana ou variar o cardápio do dia a dia, pronto em menos de 30 minutos.
+image: hero.webp
 source: https://panelinha.com.br/receita/frango-xadrez
 added: 2026-12-09
 lang: pt
